@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>경기 예술 이음 — 공공 예술 시설 통합 검색</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',system-ui,sans-serif;background:#f4f5f7;color:#1a1a1a;min-height:100vh;}
+
+/* TOPBAR */
+.topbar{background:#085041;padding:10px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.brand-icon{width:34px;height:34px;background:#1D9E75;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.brand-icon svg{width:18px;height:18px;}
+.brand-name{font-size:17px;font-weight:700;color:#fff;letter-spacing:-0.3px;}
+.brand-sub{font-size:10px;color:rgba(255,255,255,.5);margin-top:1px;}
+.topnav{display:flex;gap:2px;}
+.tnb{background:none;border:none;color:rgba(255,255,255,.7);font-size:13px;padding:7px 13px;border-radius:7px;cursor:pointer;font-family:inherit;transition:all .15s;}
+.tnb:hover,.tnb.on{background:rgba(255,255,255,.13);color:#fff;}
+
+/* HERO */
+.hero{background:#0F6E56;padding:36px 32px 28px;text-align:center;}
+.hero-label{font-size:11px;color:rgba(255,255,255,.55);letter-spacing:1.2px;margin-bottom:8px;text-transform:uppercase;}
+.hero-title{font-size:26px;font-weight:700;color:#fff;margin-bottom:20px;line-height:1.35;}
+.hero-title span{color:#9FE1CB;}
+.sbox{background:#fff;border-radius:12px;display:flex;overflow:hidden;max-width:620px;margin:0 auto 16px;border:2px solid #1D9E75;box-shadow:0 4px 20px rgba(0,0,0,.12);}
+.sinput{flex:1;border:none;outline:none;padding:14px 18px;font-size:15px;color:#1a1a1a;background:transparent;font-family:inherit;}
+.sbtn{background:#1D9E75;border:none;padding:14px 22px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;transition:background .15s;}
+.sbtn:hover{background:#0F6E56;}
+.sbtn svg{width:16px;height:16px;}
+.qtags{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;}
+.qtag{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);color:rgba(255,255,255,.88);padding:5px 13px;border-radius:20px;font-size:12px;cursor:pointer;transition:all .15s;font-family:inherit;}
+.qtag:hover{background:rgba(255,255,255,.24);}
+
+/* TABS */
+.page-tabs{background:#fff;border-bottom:1px solid #e5e7eb;display:flex;padding:0 32px;}
+.ptab{background:none;border:none;border-bottom:2.5px solid transparent;padding:13px 16px;font-size:13px;color:#6b7280;cursor:pointer;font-family:inherit;margin-bottom:-1px;transition:all .15s;}
+.ptab.on{border-bottom-color:#1D9E75;color:#085041;font-weight:600;}
+
+/* CONTENT LAYOUT */
+.content{display:flex;min-height:calc(100vh - 240px);}
+
+/* FILTERS */
+.filters-panel{width:220px;flex-shrink:0;background:#fff;border-right:1px solid #e5e7eb;padding:18px;overflow-y:auto;}
+.fp-title{font-size:11px;font-weight:700;color:#6b7280;letter-spacing:.6px;text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f0f0f0;}
+.fp-section{margin-bottom:20px;}
+.fp-label{font-size:12px;font-weight:600;color:#374151;margin-bottom:8px;}
+.chk-row{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;}
+.chk-row input{width:14px;height:14px;accent-color:#1D9E75;cursor:pointer;}
+.chk-row span{font-size:12px;color:#6b7280;}
+.chk-row:hover span{color:#374151;}
+.chip-group{display:flex;flex-wrap:wrap;gap:5px;}
+.chip{border:1px solid #d1d5db;border-radius:20px;padding:4px 11px;font-size:11px;color:#6b7280;cursor:pointer;background:none;font-family:inherit;transition:all .12s;}
+.chip.on{background:#E1F5EE;border-color:#1D9E75;color:#085041;font-weight:600;}
+.chip:hover:not(.on){background:#f9fafb;}
+.apply-btn{width:100%;background:#1D9E75;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:6px;transition:background .15s;}
+.apply-btn:hover{background:#0F6E56;}
+.reset-btn{width:100%;background:none;color:#6b7280;border:1px solid #e5e7eb;border-radius:8px;padding:8px;font-size:12px;cursor:pointer;font-family:inherit;margin-top:6px;transition:all .15s;}
+.reset-btn:hover{background:#f9fafb;}
+
+/* RESULTS */
+.results-area{flex:1;padding:16px 20px;background:#f4f5f7;}
+.results-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.res-count{font-size:13px;color:#6b7280;}
+.res-count b{color:#1a1a1a;font-weight:600;}
+.sort-sel{border:1px solid #e5e7eb;border-radius:7px;padding:6px 12px;font-size:12px;color:#6b7280;background:#fff;font-family:inherit;cursor:pointer;}
+
+/* FACILITY CARDS */
+.fcard{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px 18px;margin-bottom:10px;transition:border-color .15s,box-shadow .15s;cursor:pointer;}
+.fcard:hover{border-color:#1D9E75;box-shadow:0 2px 12px rgba(29,158,117,.1);}
+.fc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;}
+.fc-name{font-size:15px;font-weight:700;color:#111827;}
+.fc-loc{font-size:12px;color:#9ca3af;margin-top:3px;}
+.badge{font-size:11px;padding:4px 10px;border-radius:6px;font-weight:600;white-space:nowrap;flex-shrink:0;}
+.b-open{background:#D1FAE5;color:#065F46;}
+.b-few{background:#FEF3C7;color:#92400E;}
+.b-full{background:#FEE2E2;color:#991B1B;}
+.fc-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.fc-tag{font-size:11px;background:#f3f4f6;color:#6b7280;padding:3px 8px;border-radius:4px;}
+.fc-bot{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid #f3f4f6;}
+.fc-meta{display:flex;gap:14px;}
+.meta-i{font-size:12px;color:#9ca3af;}
+.meta-i b{color:#374151;font-weight:600;}
+.star-r{color:#F59E0B;}
+.res-btn{background:#1D9E75;color:#fff;border:none;border-radius:8px;padding:7px 15px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s;}
+.res-btn:hover{background:#0F6E56;}
+.res-btn.off{background:#f3f4f6;color:#9ca3af;cursor:not-allowed;}
+.no-results{text-align:center;padding:48px 0;color:#9ca3af;font-size:14px;}
+
+/* FEEDBACK */
+.fb-wrap{padding:20px 32px;max-width:800px;}
+.fb-intro{font-size:13px;color:#6b7280;margin-bottom:18px;line-height:1.7;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px 16px;color:#065F46;}
+.fb-form{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:20px;}
+.fb-form-title{font-size:14px;font-weight:700;color:#111827;margin-bottom:14px;}
+.fb-row{margin-bottom:13px;}
+.fb-row label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px;}
+.fb-sel,.fb-input{width:100%;border:1px solid #e5e7eb;border-radius:8px;padding:9px 12px;font-size:13px;color:#374151;background:#fff;font-family:inherit;outline:none;transition:border-color .15s;}
+.fb-sel:focus,.fb-input:focus{border-color:#1D9E75;}
+.fb-textarea{width:100%;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px;font-size:13px;color:#374151;background:#fff;font-family:inherit;min-height:100px;resize:vertical;line-height:1.6;outline:none;transition:border-color .15s;}
+.fb-textarea:focus{border-color:#1D9E75;}
+.fb-submit{background:#1D9E75;color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s;}
+.fb-submit:hover{background:#0F6E56;}
+.fb-list-title{font-size:13px;font-weight:700;color:#111827;margin-bottom:12px;}
+.fb-list{display:flex;flex-direction:column;gap:10px;}
+.fb-item{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;}
+.fbi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.fbi-name{font-size:13px;font-weight:600;color:#111827;}
+.fbi-date{font-size:11px;color:#9ca3af;}
+.fbi-facility{font-size:11px;color:#1D9E75;margin-bottom:7px;font-weight:600;}
+.fbi-text{font-size:13px;color:#6b7280;line-height:1.65;}
+.fbi-bot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
+.fbi-status{font-size:10px;padding:3px 9px;border-radius:5px;font-weight:600;}
+.fs-review{background:#FEF3C7;color:#92400E;}
+.fs-done{background:#DBEAFE;color:#1E40AF;}
+.fs-pending{background:#F3F4F6;color:#6B7280;}
+.like-btn{background:none;border:1px solid #e5e7eb;border-radius:5px;padding:4px 10px;font-size:11px;color:#6b7280;cursor:pointer;font-family:inherit;transition:all .15s;}
+.like-btn:hover{background:#f9fafb;}
+
+/* NOTICE */
+.notice-wrap{padding:20px 32px;max-width:800px;}
+.notice-item{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 18px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;transition:border-color .15s;}
+.notice-item:hover{border-color:#1D9E75;}
+.notice-title{font-size:13px;font-weight:600;color:#111827;}
+.notice-meta{font-size:11px;color:#9ca3af;margin-top:3px;}
+.new-badge{font-size:10px;background:#D1FAE5;color:#065F46;padding:3px 9px;border-radius:5px;font-weight:700;flex-shrink:0;}
+
+/* PANEL SHOW/HIDE */
+.panel{display:none;}
+.panel.show{display:block;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:12px 22px;border-radius:10px;font-size:13px;opacity:0;transition:all .3s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 18 18" fill="none"><circle cx="4.5" cy="9" r="3" fill="white" opacity=".9"/><circle cx="13.5" cy="9" r="3" fill="white" opacity=".55"/><line x1="7" y1="9" x2="11" y2="9" stroke="white" stroke-width="1.8"/></svg>
+    </div>
+    <div>
+      <div class="brand-name">경기 예술 이음</div>
+      <div class="brand-sub">경기도 공공 예술 시설 통합 플랫폼</div>
+    </div>
+  </div>
+  <div class="topnav">
+    <button class="tnb on" onclick="showPage('search',this)">시설 검색</button>
+    <button class="tnb" onclick="showPage('feedback',this)">이용자 피드백</button>
+    <button class="tnb" onclick="showPage('notice',this)">공지사항</button>
+  </div>
+</div>
+
+<!-- SEARCH PAGE -->
+<div id="page-search" class="panel show">
+  <div class="hero">
+    <div class="hero-label">경기도 31개 시·군 · 247개 공공 예술 시설</div>
+    <div class="hero-title">창작자를 위한 공간,<br><span>한 번에 찾고 바로 예약</span></div>
+    <div class="sbox">
+      <input class="sinput" id="mainSearch" placeholder="시설명, 지역, 장르, 장비로 검색..." onkeydown="if(event.key==='Enter')runSearch()"/>
+      <button class="sbtn" onclick="runSearch()">
+        <svg viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="white" stroke-width="1.6"/><line x1="10" y1="10" x2="14" y2="14" stroke="white" stroke-width="1.6" stroke-linecap="round"/></svg>
+        검색
+      </button>
+    </div>
+    <div class="qtags">
+      <button class="qtag" onclick="qs('공연장')">공연장</button>
+      <button class="qtag" onclick="qs('연습실')">연습실</button>
+      <button class="qtag" onclick="qs('녹음')">녹음 스튜디오</button>
+      <button class="qtag" onclick="qs('전시')">전시 공간</button>
+      <button class="qtag" onclick="qs('수원')">수원</button>
+      <button class="qtag" onclick="qs('고양')">고양</button>
+      <button class="qtag" onclick="qs('성남')">성남</button>
+      <button class="qtag" onclick="qs('무용')">무용</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="filters-panel">
+      <div class="fp-title">검색 필터</div>
+
+      <div class="fp-section">
+        <div class="fp-label">시설 유형</div>
+        <div class="chip-group">
+          <button class="chip on" onclick="toggleChip(this,'type','전체')">전체</button>
+          <button class="chip" onclick="toggleChip(this,'type','공연장')">공연장</button>
+          <button class="chip" onclick="toggleChip(this,'type','연습실')">연습실</button>
+          <button class="chip" onclick="toggleChip(this,'type','전시')">전시</button>
+          <button class="chip" onclick="toggleChip(this,'type','녹음')">녹음</button>
+          <button class="chip" onclick="toggleChip(this,'type','영상')">영상</button>
+          <button class="chip" onclick="toggleChip(this,'type','무용')">무용</button>
+        </div>
+      </div>
+
+      <div class="fp-section">
+        <div class="fp-label">지역</div>
+        <div class="chip-group">
+          <button class="chip on" onclick="toggleChip(this,'region','전체')">전체</button>
+          <button class="chip" onclick="toggleChip(this,'region','수원')">수원</button>
+          <button class="chip" onclick="toggleChip(this,'region','성남')">성남</button>
+          <button class="chip" onclick="toggleChip(this,'region','고양')">고양</button>
+          <button class="chip" onclick="toggleChip(this,'region','용인')">용인</button>
+          <button class="chip" onclick="toggleChip(this,'region','부천')">부천</button>
+          <button class="chip" onclick="toggleChip(this,'region','안양')">안양</button>
+          <button class="chip" onclick="toggleChip(this,'region','평택')">평택</button>
+          <button class="chip" onclick="toggleChip(this,'region','화성')">화성</button>
+        </div>
+      </div>
+
+      <div class="fp-section">
+        <div class="fp-label">예약 가능 여부</div>
+        <label class="chk-row"><input type="checkbox" id="chk-open"/><span>오늘 예약 가능만 보기</span></label>
+      </div>
+
+      <div class="fp-section">
+        <div class="fp-label">시설 조건</div>
+        <label class="chk-row"><input type="checkbox"/><span>음향 장비 보유</span></label>
+        <label class="chk-row"><input type="checkbox"/><span>조명 시설</span></label>
+        <label class="chk-row"><input type="checkbox"/><span>피아노 보유</span></label>
+        <label class="chk-row"><input type="checkbox"/><span>방음 시설</span></label>
+        <label class="chk-row"><input type="checkbox"/><span>장애인 접근 가능</span></label>
+        <label class="chk-row"><input type="checkbox"/><span>주차 가능</span></label>
+      </div>
+
+      <div class="fp-section">
+        <div class="fp-label">수용 인원</div>
+        <div class="chip-group">
+          <button class="chip on" onclick="toggleChip(this,'size','전체')">전체</button>
+          <button class="chip" onclick="toggleChip(this,'size','소규모')">1~10인</button>
+          <button class="chip" onclick="toggleChip(this,'size','중규모')">11~50인</button>
+          <button class="chip" onclick="toggleChip(this,'size','대규모')">51인~</button>
+        </div>
+      </div>
+
+      <button class="apply-btn" onclick="runSearch()">필터 적용하기</button>
+      <button class="reset-btn" onclick="resetFilters()">초기화</button>
+    </div>
+
+    <div class="results-area">
+      <div class="results-top">
+        <div class="res-count" id="resCount"><b>5개</b> 시설</div>
+        <select class="sort-sel"><option>거리 가까운 순</option><option>예약 가능 순</option><option>평점 높은 순</option><option>최근 업데이트</option></select>
+      </div>
+      <div id="cardList">
+
+        <div class="fcard" data-name="수원 문화예술창작단지 스튜디오 A" data-type="공연장" data-region="수원" data-avail="open" data-tags="공연장 음향장비 조명 장애인접근 수원">
+          <div class="fc-top">
+            <div><div class="fc-name">수원 문화예술창작단지 스튜디오 A</div><div class="fc-loc">📍 수원시 팔달구 · 수원역 도보 8분</div></div>
+            <span class="badge b-open">예약 가능</span>
+          </div>
+          <div class="fc-tags"><span class="fc-tag">공연장</span><span class="fc-tag">음향 장비</span><span class="fc-tag">조명</span><span class="fc-tag">장애인 접근</span></div>
+          <div class="fc-bot">
+            <div class="fc-meta">
+              <div class="meta-i">수용 <b>80석</b></div>
+              <div class="meta-i">운영 <b>09:00~22:00</b></div>
+              <div class="meta-i"><span class="star-r">★</span> <b>4.7</b> (128)</div>
+            </div>
+            <button class="res-btn" onclick="reserve(this,'수원 문화예술창작단지 스튜디오 A')">예약하기</button>
+          </div>
+        </div>
+
+        <div class="fcard" data-name="성남아트센터 앙상블홀 연습실" data-type="연습실" data-region="성남" data-avail="few" data-tags="연습실 피아노 방음 성남">
+          <div class="fc-top">
+            <div><div class="fc-name">성남아트센터 앙상블홀 연습실</div><div class="fc-loc">📍 성남시 분당구 · 서현역 도보 5분</div></div>
+            <span class="badge b-few">일부 가능</span>
+          </div>
+          <div class="fc-tags"><span class="fc-tag">연습실</span><span class="fc-tag">피아노</span><span class="fc-tag">방음</span><span class="fc-tag">냉난방</span></div>
+          <div class="fc-bot">
+            <div class="fc-meta">
+              <div class="meta-i">면적 <b>85㎡</b></div>
+              <div class="meta-i">운영 <b>10:00~21:00</b></div>
+              <div class="meta-i"><span class="star-r">★</span> <b>4.9</b> (203)</div>
+            </div>
+            <button class="res-btn" onclick="reserve(this,'성남아트센터 앙상블홀 연습실')">예약하기</button>
+          </div>
+        </div>
+
+        <div class="fcard" data-name="고양 아람누리 아람미술관 전시실" data-type="전시" data-region="고양" data-avail="full" data-tags="전시 갤러리조명 항온항습 고양">
+          <div class="fc-top">
+            <div><div class="fc-name">고양 아람누리 아람미술관 전시실</div><div class="fc-loc">📍 고양시 일산동구 · 정발산역 도보 3분</div></div>
+            <span class="badge b-full">예약 마감</span>
+          </div>
+          <div class="fc-tags"><span class="fc-tag">전시 공간</span><span class="fc-tag">갤러리 조명</span><span class="fc-tag">항온항습</span></div>
+          <div class="fc-bot">
+            <div class="fc-meta">
+              <div class="meta-i">면적 <b>320㎡</b></div>
+              <div class="meta-i">운영 <b>10:00~18:00</b></div>
+              <div class="meta-i"><span class="star-r">★</span> <b>4.8</b> (87)</div>
+            </div>
+            <button class="res-btn off" disabled>예약 불가</button>
+          </div>
+        </div>
+
+        <div class="fcard" data-name="부천 복사골문화센터 녹음 스튜디오" data-type="녹음" data-region="부천" data-avail="open" data-tags="녹음 레코딩 믹싱 방음부스 부천">
+          <div class="fc-top">
+            <div><div class="fc-name">부천 복사골문화센터 녹음 스튜디오</div><div class="fc-loc">📍 부천시 원미구 · 부천역 도보 12분</div></div>
+            <span class="badge b-open">예약 가능</span>
+          </div>
+          <div class="fc-tags"><span class="fc-tag">녹음 스튜디오</span><span class="fc-tag">레코딩 장비</span><span class="fc-tag">믹싱룸</span><span class="fc-tag">방음부스</span></div>
+          <div class="fc-bot">
+            <div class="fc-meta">
+              <div class="meta-i">부스 <b>3개</b></div>
+              <div class="meta-i">운영 <b>09:00~20:00</b></div>
+              <div class="meta-i"><span class="star-r">★</span> <b>4.5</b> (55)</div>
+            </div>
+            <button class="res-btn" onclick="reserve(this,'부천 복사골문화센터 녹음 스튜디오')">예약하기</button>
+          </div>
+        </div>
+
+        <div class="fcard" data-name="수원시립공연단 무용 연습실 2호" data-type="무용" data-region="수원" data-avail="open" data-tags="무용 바레바 거울 마루바닥 수원">
+          <div class="fc-top">
+            <div><div class="fc-name">수원시립공연단 무용 연습실 2호</div><div class="fc-loc">📍 수원시 장안구 · 수원시청역 도보 6분</div></div>
+            <span class="badge b-open">예약 가능</span>
+          </div>
+          <div class="fc-tags"><span class="fc-tag">무용 연습실</span><span class="fc-tag">바레 바</span><span class="fc-tag">거울 벽</span><span class="fc-tag">마루 바닥</span></div>
+          <div class="fc-bot">
+            <div class="fc-meta">
+              <div class="meta-i">면적 <b>120㎡</b></div>
+              <div class="meta-i">운영 <b>08:00~22:00</b></div>
+              <div class="meta-i"><span class="star-r">★</span> <b>4.6</b> (74)</div>
+            </div>
+            <button class="res-btn" onclick="reserve(this,'수원시립공연단 무용 연습실 2호')">예약하기</button>
+          </div>
+        </div>
+
+        <div class="no-results" id="noResults" style="display:none;">검색 결과가 없습니다. 다른 키워드나 필터를 시도해 보세요.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK PAGE -->
+<div id="page-feedback" class="panel">
+  <div class="hero" style="padding:20px 32px 16px;">
+    <div class="hero-label">이용자 참여</div>
+    <div class="hero-title" style="font-size:20px;margin-bottom:0;">시설 이용자 피드백 폴더</div>
+  </div>
+  <div class="fb-wrap">
+    <div class="fb-intro">
+      시설 이용 중 불편하셨던 점, 개선이 필요한 사항, 또는 좋았던 점을 자유롭게 남겨주세요.<br>
+      접수된 의견은 담당 기관에 전달되며, 검토 결과를 안내드립니다.
+    </div>
+
+    <div class="fb-form">
+      <div class="fb-form-title">새 의견 남기기</div>
+      <div class="fb-row">
+        <label>시설 선택 *</label>
+        <select class="fb-sel" id="fb-facility">
+          <option value="">시설을 선택하세요</option>
+          <option>수원 문화예술창작단지 스튜디오 A</option>
+          <option>성남아트센터 앙상블홀 연습실</option>
+          <option>고양 아람누리 아람미술관 전시실</option>
+          <option>부천 복사골문화센터 녹음 스튜디오</option>
+          <option>수원시립공연단 무용 연습실 2호</option>
+        </select>
+      </div>
+      <div class="fb-row">
+        <label>의견 유형 *</label>
+        <select class="fb-sel" id="fb-type">
+          <option>시설 노후·파손</option>
+          <option>장비 불량</option>
+          <option>예약 시스템 개선</option>
+          <option>운영 시간 조정 요청</option>
+          <option>접근성 개선</option>
+          <option>청결·위생</option>
+          <option>기타 건의사항</option>
+          <option>칭찬·감사</option>
+        </select>
+      </div>
+      <div class="fb-row">
+        <label>작성자 (선택)</label>
+        <input class="fb-input" id="fb-author" placeholder="닉네임 또는 익명"/>
+      </div>
+      <div class="fb-row">
+        <label>상세 내용 *</label>
+        <textarea class="fb-textarea" id="fb-content" placeholder="구체적으로 적어주실수록 빠른 개선이 가능합니다..."></textarea>
+      </div>
+      <button class="fb-submit" onclick="submitFeedback()">의견 제출하기</button>
+    </div>
+
+    <div class="fb-list-title">최근 이용자 의견 <span style="font-size:11px;color:#9ca3af;font-weight:400;">(전체 38건)</span></div>
+    <div class="fb-list" id="fbList">
+      <div class="fb-item">
+        <div class="fbi-top"><span class="fbi-name">창작자 김○○</span><span class="fbi-date">2025.04.22</span></div>
+        <div class="fbi-facility">수원 문화예술창작단지 스튜디오 A</div>
+        <div class="fbi-text">음향 장비 중 모니터 스피커 한 대가 잡음이 심합니다. 공연 리허설 중 많이 불편했어요. 빠른 점검 부탁드립니다.</div>
+        <div class="fbi-bot"><span class="fbi-status fs-review">검토 중</span><button class="like-btn">도움됨 · 12</button></div>
+      </div>
+      <div class="fb-item">
+        <div class="fbi-top"><span class="fbi-name">무용단 박○○</span><span class="fbi-date">2025.04.18</span></div>
+        <div class="fbi-facility">수원시립공연단 무용 연습실 2호</div>
+        <div class="fbi-text">바닥 마감재가 일부 들뜨고 있어 부상 위험이 있습니다. 안전 점검이 필요해요. 그 외에는 시설이 매우 만족스럽습니다!</div>
+        <div class="fbi-bot"><span class="fbi-status fs-done">처리 완료</span><button class="like-btn">도움됨 · 8</button></div>
+      </div>
+      <div class="fb-item">
+        <div class="fbi-top"><span class="fbi-name">익명</span><span class="fbi-date">2025.04.15</span></div>
+        <div class="fbi-facility">성남아트센터 앙상블홀 연습실</div>
+        <div class="fbi-text">예약 가능 시간이 오전 10시부터라 직장인 예술가들이 이용하기 어렵습니다. 조기 오픈(08:00~)을 검토해 주시면 감사하겠습니다.</div>
+        <div class="fbi-bot"><span class="fbi-status fs-pending">접수 완료</span><button class="like-btn">도움됨 · 21</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTICE PAGE -->
+<div id="page-notice" class="panel">
+  <div class="hero" style="padding:20px 32px 16px;">
+    <div class="hero-label">안내</div>
+    <div class="hero-title" style="font-size:20px;margin-bottom:0;">공지사항</div>
+  </div>
+  <div class="notice-wrap">
+    <div class="notice-item">
+      <div><div class="notice-title">[안내] 경기 예술 이음 통합 플랫폼 정식 오픈</div><div class="notice-meta">2025.04.01 · 운영팀</div></div>
+      <span class="new-badge">새글</span>
+    </div>
+    <div class="notice-item">
+      <div><div class="notice-title">[점검] 4월 시설 정기 점검 일정 안내</div><div class="notice-meta">2025.03.28 · 시설관리팀</div></div>
+    </div>
+    <div class="notice-item">
+      <div><div class="notice-title">[공지] 예약 취소 정책 변경 안내</div><div class="notice-meta">2025.03.20 · 운영팀</div></div>
+    </div>
+    <div class="notice-item">
+      <div><div class="notice-title">[안내] 2025년 상반기 신규 시설 14곳 추가 등록</div><div class="notice-meta">2025.03.10 · 운영팀</div></div>
+    </div>
+    <div class="notice-item">
+      <div><div class="notice-title">[공지] 이용자 피드백 시스템 도입 안내</div><div class="notice-meta">2025.03.01 · 운영팀</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function showPage(page, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+  document.getElementById('page-' + page).classList.add('show');
+  document.querySelectorAll('.tnb').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function qs(q) {
+  document.getElementById('mainSearch').value = q;
+  runSearch();
+}
+
+function toggleChip(el, group, val) {
+  if (val === '전체') {
+    el.closest('.chip-group').querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  } else {
+    const allChip = el.closest('.chip-group').querySelector('.chip');
+    allChip.classList.remove('on');
+  }
+  el.classList.toggle('on');
+  if (!el.closest('.chip-group').querySelector('.chip.on')) {
+    el.closest('.chip-group').querySelector('.chip').classList.add('on');
+  }
+}
+
+function runSearch() {
+  const q = document.getElementById('mainSearch').value.toLowerCase().trim();
+  const cards = document.querySelectorAll('#cardList .fcard');
+  let visible = 0;
+  cards.forEach(c => {
+    const text = (c.dataset.name + ' ' + c.dataset.tags + ' ' + c.dataset.type + ' ' + c.dataset.region).toLowerCase();
+    const match = !q || text.includes(q);
+    c.style.display = match ? 'block' : 'none';
+    if (match) visible++;
+  });
+  document.getElementById('resCount').innerHTML = '<b>' + visible + '개</b> 시설';
+  document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+}
+
+function resetFilters() {
+  document.getElementById('mainSearch').value = '';
+  document.querySelectorAll('.chip-group').forEach(g => {
+    g.querySelectorAll('.chip').forEach((c,i) => { c.classList.toggle('on', i===0); });
+  });
+  document.querySelectorAll('#cardList .fcard').forEach(c => c.style.display = 'block');
+  document.getElementById('resCount').innerHTML = '<b>5개</b> 시설';
+  document.getElementById('noResults').style.display = 'none';
+}
+
+function reserve(btn, name) {
+  showToast('"' + name + '" 예약 페이지로 이동합니다.');
+}
+
+function submitFeedback() {
+  const facility = document.getElementById('fb-facility').value;
+  const content = document.getElementById('fb-content').value.trim();
+  if (!facility) { showToast('시설을 선택해 주세요.'); return; }
+  if (!content) { showToast('내용을 입력해 주세요.'); return; }
+  const author = document.getElementById('fb-author').value.trim() || '익명';
+  const type = document.getElementById('fb-type').value;
+  const today = new Date();
+  const dateStr = today.getFullYear() + '.' + String(today.getMonth()+1).padStart(2,'0') + '.' + String(today.getDate()).padStart(2,'0');
+  const item = document.createElement('div');
+  item.className = 'fb-item';
+  item.innerHTML = `<div class="fbi-top"><span class="fbi-name">${author}</span><span class="fbi-date">${dateStr}</span></div><div class="fbi-facility">${facility}</div><div class="fbi-text">[${type}] ${content}</div><div class="fbi-bot"><span class="fbi-status fs-pending">접수 완료</span><button class="like-btn">도움됨 · 0</button></div>`;
+  document.getElementById('fbList').prepend(item);
+  document.getElementById('fb-facility').value = '';
+  document.getElementById('fb-author').value = '';
+  document.getElementById('fb-content').value = '';
+  showToast('의견이 제출되었습니다. 검토 후 안내드리겠습니다.');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
